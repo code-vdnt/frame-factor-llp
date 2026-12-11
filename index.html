@@ -334,7 +334,8 @@ const draw=t=>{
   cx.globalCompositeOperation='source-over';
 };
 const ro=new ResizeObserver(()=>{build();draw(performance.now())});ro.observe(cv);
-const loop=t=>{if(live)draw(t);requestAnimationFrame(loop)};
+build();
+const loop=t=>{requestAnimationFrame(loop);if(live&&W)draw(t)};
 const vio=new IntersectionObserver(es=>{live=es[0].isIntersecting});vio.observe(cv);
 if(!rm)requestAnimationFrame(loop);
 
