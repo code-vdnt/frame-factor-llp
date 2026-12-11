@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frame Factor viewfinder</title>
-<meta name="claude:search" content="A scrolling website prototype for an events and ad film production company, presented as if seen through a camera viewfinder. A live stage scene opens from a framed shot to full screen as you scroll, while a REC timecode and scene label in the corners track your progress. Sections cover the company's rebrand story, services as a shot list and film strip, core values as clapperboard takes, founders and an enquiry form. Similar to cinematic agency landing pages and Apple-style scroll storytelling.">
+<meta name="claude:search" content="A scrolling website prototype for an events and ad film production company, presented as if seen through a camera viewfinder. It opens on a cinema camera whose monitor shows an animated concert, and scrolling moves in until the concert fills the screen, while a REC timecode and scene label in the corners track your progress. Sections cover the company's rebrand story, services as a shot list and film strip, core values as clapperboard takes, founders and an enquiry form. Similar to cinematic agency landing pages and Apple-style scroll storytelling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -41,16 +41,20 @@ a{color:inherit}
 .slate{position:fixed;right:max(3vw,16px);bottom:16px;z-index:20;font-size:13px;color:var(--dim);display:flex;gap:14px;background:#09090bcc;padding:6px 10px;border:1px solid var(--line);border-radius:4px}
 .slate b{color:var(--ink);font-weight:600}
 /* hero */
-.reel{height:320vh;position:relative}
+.reel{height:420vh;position:relative}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.frame{position:absolute;inset:0;clip-path:inset(var(--i,10%) round calc(var(--i,10%) * .1));will-change:clip-path}
-.frame canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(calc(var(--t,0) * 6px)) brightness(calc(1 - var(--t,0) * .25));transform:scale(calc(1 + var(--t,0) * .04))}
-.brk{position:absolute;inset:var(--i,10%);pointer-events:none}
+.frame{position:absolute;inset:0;background:#08080a}
+.rig{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.rig svg{position:absolute;inset:0;width:100%;height:100%}
+.rig canvas,.glare{position:absolute}
+.glare{background:linear-gradient(115deg,#ffffff14 0 32%,#0000 32%);pointer-events:none}
+.tally{animation:blink 1.2s steps(2) infinite}
+.brk{position:absolute;pointer-events:none}
 .brk span{position:absolute;width:34px;height:34px;border:2px solid var(--ink);opacity:.85}
-.brk span:nth-child(1){left:-10px;top:-10px;border-width:2px 0 0 2px}
-.brk span:nth-child(2){right:-10px;top:-10px;border-width:2px 2px 0 0}
-.brk span:nth-child(3){left:-10px;bottom:-10px;border-width:0 0 2px 2px}
-.brk span:nth-child(4){right:-10px;bottom:-10px;border-width:0 2px 2px 0}
+.brk span:nth-child(1){left:10px;top:10px;border-width:2px 0 0 2px}
+.brk span:nth-child(2){right:10px;top:10px;border-width:2px 2px 0 0}
+.brk span:nth-child(3){left:10px;bottom:10px;border-width:0 0 2px 2px}
+.brk span:nth-child(4){right:10px;bottom:10px;border-width:0 2px 2px 0}
 .brk em{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:1px solid #f3f0ea88;font-style:normal}
 .brk em::before,.brk em::after{content:"";position:absolute;background:#f3f0ea88;left:50%;top:-10px;width:1px;height:66px}
 .brk em::after{left:-10px;top:50%;width:66px;height:1px}
@@ -132,9 +136,9 @@ select option{color:#000}
 #sent{font-weight:600;min-height:1.6em;margin:0}
 footer{padding:28px max(5vw,16px) 72px;color:var(--dim);font-size:14px;display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.takes{grid-template-columns:repeat(2,minmax(0,1fr))}.fdr,.who,.cta .wrap{grid-template-columns:minmax(0,1fr)}.nav{display:none}.rec{margin-left:auto}}
-@media(max-width:600px){.pillars,.takes{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.who-card{grid-template-columns:84px minmax(0,1fr)}.reel{height:260vh}.legacy{height:auto}.legacy .stick{position:static;height:auto;padding-block:72px}.slate span:nth-child(2){display:none}.brk em{display:none}}
+@media(max-width:600px){.pillars,.takes{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.who-card{grid-template-columns:84px minmax(0,1fr)}.reel{height:340vh}.legacy{height:auto}.legacy .stick{position:static;height:auto;padding-block:72px}.slate span:nth-child(2){display:none}.brk em{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.rec i{animation:none}.reel{height:100vh}.take .bar{transition:none}}
+@media(prefers-reduced-motion:reduce){.rec i,.tally{animation:none}.reel{height:100vh}.take .bar{transition:none}}
 </style>
 </head>
 <body>
@@ -148,7 +152,7 @@ footer{padding:28px max(5vw,16px) 72px;color:var(--dim);font-size:14px;display:f
 <main id="top">
 <section class="reel" data-k="hero" data-n="Showreel">
   <div class="stick">
-    <div class="frame"><canvas id="cv" aria-label="Animated concert stage with sweeping lights over a crowd" role="img"></canvas></div>
+    <div class="frame"><div class="rig"><svg id="cam" aria-hidden="true"></svg><canvas id="cv" aria-label="A cinema camera on a tripod whose monitor shows a live concert; scrolling moves in until the concert fills the screen" role="img"></canvas><div class="glare"></div></div></div>
     <div class="brk"><span></span><span></span><span></span><span></span><em></em></div>
     <div class="title">
       <h1>Factoring emotions. Framing dreams.</h1>
@@ -246,7 +250,51 @@ const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.tar
 document.querySelectorAll('.take').forEach(t=>rm?t.classList.add('shut'):tio.observe(t));
 
 // stage scene: layered concert lit by moving heads; beams render at half res, masked by drifting haze, then grain + vignette
-const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stk=cv.closest('.stick'),rig=stk.querySelector('.rig'),cam=document.getElementById('cam'),glr=stk.querySelector('.glare'),brk=stk.querySelector('.brk');
+// camera rig: monitor screen is 100 units wide with the viewport's aspect, so at full zoom it is exactly the viewport
+const L={hx:0,hy:0,hw:1,hh:1,S:1};
+const camSVG=(u,mh,W0,H0)=>{const y0=mh+14,G=y0+144,ring=x=>`<rect x="${x}" y="${y0+7}" width="7" height="38" rx="1" fill="#1f1f24"/>`+[1,2.6,4.2,5.8].map(d=>`<rect x="${x+d}" y="${y0+8}" width=".6" height="36" fill="#0c0c0e"/>`).join('');
+  return `<defs><radialGradient id="sp" cx="${(L.hx+50*u)/W0}" cy="${(L.hy+(y0+20)*u)/H0}" r=".75"><stop offset="0" stop-color="#211f26"/><stop offset="1" stop-color="#08080a"/></radialGradient>
+  <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c33"/><stop offset=".12" stop-color="#1c1c21"/><stop offset="1" stop-color="#0d0d10"/></linearGradient>
+  <linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#303036"/><stop offset=".45" stop-color="#151518"/><stop offset="1" stop-color="#08080a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="${W0}" height="${H0}" fill="url(#sp)"/>
+  <g transform="translate(${L.hx} ${L.hy}) scale(${u})">
+  <path d="M10 ${-L.hy/u} L90 ${-L.hy/u} L190 ${G} L-110 ${G}Z" fill="url(#cone)"/>
+  <ellipse cx="40" cy="${G+2}" rx="100" ry="7" fill="#000" opacity=".6"/>
+  <path d="M40 ${y0+64}L-40 ${G}M40 ${y0+64}L120 ${G}M40 ${y0+64}L47 ${G+2}" stroke="#17171b" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M39 ${y0+66}L-38 ${G-2}M41 ${y0+66}L118 ${G-2}" stroke="#34343b" stroke-width=".6"/>
+  <path d="M-12 ${G-34}L42 ${G-28}L96 ${G-34}" stroke="#141418" stroke-width="1.4" fill="none"/>
+  <rect x="22" y="${y0+52}" width="36" height="13" rx="2" fill="#19191d"/>
+  <path d="M56 ${y0+58}L134 ${y0+86}" stroke="#1d1d22" stroke-width="3" stroke-linecap="round"/><path d="M120 ${y0+81}L134 ${y0+86}" stroke="#5a1410" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="-94" y="${y0+9}" width="58" height="34" rx="2" fill="url(#ln)"/>${ring(-86)}${ring(-72)}${ring(-58)}<rect x="-46" y="${y0+8}" width="2" height="36" fill="#ff3b30"/>
+  <path d="M-92 ${y0+4}L-126 ${y0-8}L-126 ${y0+60}L-92 ${y0+48}Z" fill="#111114" stroke="#2c2c32" stroke-width=".5"/>
+  <rect x="-41" y="${y0+5}" width="6" height="42" fill="#2a2a30"/>
+  <rect x="-36" y="${y0}" width="140" height="54" rx="3" fill="url(#bd)" stroke="#2f2f36" stroke-width=".5"/>
+  <path d="M-33 ${y0+.7}H101" stroke="#45454e" stroke-width=".6"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${70+i*4}" y="${y0+34}" width="1.6" height="13" fill="#0b0b0d"/>`).join('')}
+  <rect x="-26" y="${y0+10}" width="36" height="16" rx="1" fill="#060607"/>
+  <text x="-22" y="${y0+20}" font-size="5" fill="#9a9aa2" font-family="Archivo,sans-serif">4K  25p  ISO 800</text>
+  <text x="-26" y="${y0+44}" font-size="6" fill="#f3f0ea66" font-family="Archivo,sans-serif" font-weight="800">FRAME FACTOR</text>
+  <circle class="tally" cx="94" cy="${y0+9}" r="2.2" fill="#ff3b30"/>
+  <rect x="104" y="${y0+6}" width="16" height="42" rx="2" fill="#232328"/><rect x="106" y="${y0+12}" width="12" height="3" fill="#ff3b30" opacity=".8"/>
+  <rect x="-36" y="${y0-11}" width="34" height="5" rx="2" fill="#1a1a1e"/><rect x="-32" y="${y0-7}" width="3" height="7" fill="#1a1a1e"/><rect x="-9" y="${y0-7}" width="3" height="7" fill="#1a1a1e"/>
+  <rect x="44" y="${mh+6}" width="12" height="9" fill="#17171b"/><circle cx="50" cy="${mh+10}" r="3" fill="#2a2a30"/>
+  <path d="M-4 -4L104 -4L112 -16L-12 -16Z" fill="#0c0c0f"/><path d="M-4 -4L-12 -16L-12 ${mh-4}L-4 ${mh}Z" fill="#111114"/><path d="M104 -4L112 -16L112 ${mh-4}L104 ${mh}Z" fill="#111114"/>
+  <rect x="-4" y="-4" width="108" height="${mh+12}" rx="2" fill="#17171a" stroke="#2f2f36" stroke-width=".5"/>
+  ${[0,1,2,3,4].map(i=>`<circle cx="${6+i*7}" cy="${mh+4}" r="1.3" fill="#2c2c32"/>`).join('')}<rect width="100" height="${mh}" fill="#000"/>
+  </g>`};
+const layout=()=>{const W0=stk.clientWidth,H0=stk.clientHeight,mh=100*H0/W0,tot=mh+176,top=72;
+  const u=Math.min(W0*.3/100,(H0-top)*.86/tot,W0*.9/262);
+  L.hw=100*u;L.hh=mh*u;L.hx=W0/2-4*u;L.hy=top+((H0-top)-tot*u)/2+16*u;L.S=W0/L.hw;
+  for(const el of [cv,glr])Object.assign(el.style,{left:L.hx+'px',top:L.hy+'px',width:L.hw+'px',height:L.hh+'px'});
+  cam.setAttribute('viewBox',`0 0 ${W0} ${H0}`);cam.innerHTML=camSVG(u,mh,W0,H0)};
+// e: dolly progress 0..1, tt: title/blur progress 0..1; zoom is exponential so the move feels constant
+const zoom=(e,tt)=>{const sc=L.S**e,f=L.S>1?(sc-1)/(L.S-1):1,x=L.hx*(1-f),y=L.hy*(1-f);
+  rig.style.transform=`translate(${x-L.hx*sc}px,${y-L.hy*sc}px) scale(${sc})`;
+  Object.assign(brk.style,{left:x+'px',top:y+'px',width:L.hw*sc+'px',height:L.hh*sc+'px'});
+  cv.style.filter=tt?`blur(${tt*6/sc}px) brightness(${1-tt*.25})`:'';cv.style.transform=`scale(${1+tt*.04})`;
+  glr.style.opacity=1-e;stk.style.setProperty('--t',tt)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
 const [bc,bx]=mk(2,2),[hz,hx]=mk(256,256),[gr,gx]=mk(128,128);
 let W=0,H=0,rows=[],motes=[],scrollP=0,live=true,hp=null,gp=null;
@@ -259,7 +307,7 @@ hx.fillStyle='rgba(255,255,255,.45)';hx.fillRect(0,0,256,256);
 for(let i=0;i<70;i++){const x=rnd()*256,y=rnd()*256,r=20+rnd()*70,a=.06+rnd()*.12;
   for(const ox of [-256,0,256])for(const oy of [-256,0,256]){const g=hx.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');hx.fillStyle=g;hx.fillRect(x+ox-r,y+oy-r,r*2,r*2)}}
 {const id=gx.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=28}gx.putImageData(id,0,0)}
-const build=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+const build=()=>{layout();const d=Math.min(devicePixelRatio||1,1.5);W=stk.clientWidth;H=stk.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
   bc.width=Math.ceil(W/2);bc.height=Math.ceil(H/2);hp=bx.createPattern(hz,'repeat');gp=cx.createPattern(gr,'repeat');
   rows=[];const sc=Math.min(1.3,Math.max(.7,W/1400));
   [[.71,5,'#16141b',.5],[.77,8,'#0e0d12',.7],[.85,13,'#07070a',.85],[.96,24,'#010102',1]].forEach(([y,s,col,lit],r)=>{const n=Math.round(W/(s*sc*1.55));const ps=[];
@@ -333,7 +381,7 @@ const draw=t=>{
   cx.globalCompositeOperation='overlay';cx.save();cx.translate(-Math.random()*128,-Math.random()*128);cx.fillStyle=gp;cx.fillRect(0,0,W+128,H+128);cx.restore();
   cx.globalCompositeOperation='source-over';
 };
-const ro=new ResizeObserver(()=>{build();draw(performance.now())});ro.observe(cv);
+const ro=new ResizeObserver(()=>{build();draw(performance.now());tick()});ro.observe(stk);
 build();
 const loop=t=>{requestAnimationFrame(loop);if(live&&W)draw(t)};
 const vio=new IntersectionObserver(es=>{live=es[0].isIntersecting});vio.observe(cv);
@@ -350,9 +398,8 @@ const tick=()=>{
   tc.textContent=`00:${pad(Math.floor(f/1500))}:${pad(Math.floor(f/25)%60)}:${pad(f%25)}`;
   scrollP=prog(reel);
   // frame opens over the first 60% of the pin, then the title fades in once it is full screen
-  const ins=rm?0:Math.max(0,1-scrollP/.6)*(innerWidth<600?16:30);
-  stick.style.setProperty('--i',ins+'%');
-  stick.style.setProperty('--t',rm?1:Math.min(1,Math.max(0,(scrollP-.62)/.2)));
+  const d=Math.min(1,scrollP/.7);
+  zoom(rm?1:d*d*(3-2*d),rm?1:Math.min(1,Math.max(0,(scrollP-.72)/.18)));
   const lp=prog(leg);leg.style.setProperty('--p',lp);
   yr.textContent=lp>.95?'Today':Math.round(2012+lp*14);
   beats.forEach((b,i)=>b.style.setProperty('--o',Math.min(1,Math.max(0,lp*3.2-i))));
