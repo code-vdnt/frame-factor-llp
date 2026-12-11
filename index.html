@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame Factor viewfinder</title>
+<meta name="claude:search" content="A scrolling website prototype for an events and ad film production company, presented as if seen through a camera viewfinder. A live stage scene opens from a framed shot to full screen as you scroll, while a REC timecode and scene label in the corners track your progress. Sections cover the company's rebrand story, services as a shot list and film strip, core values as clapperboard takes, founders and an enquiry form. Similar to cinematic agency landing pages and Apple-style scroll storytelling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: cinematic studio, confident and quiet, like a film set before "action"
+   IDEA a camera viewfinder: the whole site is the operator's monitor, REC, timecode, scene slate
+   PICTURE a live concert stage (truss lights, LED wall, crowd) that opens from framed shot to full bleed
+   COLOUR one night world: black #09090b, paper white #f3f0ea, REC red #ff3b30, smoke grey for detail
+   TYPE Archivo condensed 800 for titles and readouts + Inter for text
+   LAYOUT laptop: full-bleed scene, title in its lower-left quiet corner; phone: same scene, title stacked under the stage */
+:root{color-scheme:dark;--bg:#09090b;--ink:#f3f0ea;--dim:#a19d96;--line:#2a2a2e;--rec:#ff3b30;--card:#121215;--d:'Archivo',Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--d);font-stretch:75%;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+h3{font-size:22px;font-stretch:85%;font-weight:700}
+p{margin:0 0 1em;max-width:66ch}
+a{color:inherit}
+.band{padding-block:clamp(56px,8vw,120px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--ink)}
+.mut{color:var(--dim)}
+.tc{font-family:var(--d);font-stretch:100%;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* top bar = monitor HUD */
+.hud{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(3vw,16px);background:linear-gradient(#09090bee,#09090b00)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--d);font-weight:800;font-stretch:80%;font-size:20px}
+.logo svg{width:30px;height:30px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-inline:auto}
+.nav a{text-decoration:none;color:var(--dim);padding:10px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.rec{display:flex;align-items:center;gap:8px;font-size:14px}
+.rec i{width:10px;height:10px;border-radius:50%;background:var(--rec);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.slate{position:fixed;right:max(3vw,16px);bottom:16px;z-index:20;font-size:13px;color:var(--dim);display:flex;gap:14px;background:#09090bcc;padding:6px 10px;border:1px solid var(--line);border-radius:4px}
+.slate b{color:var(--ink);font-weight:600}
+/* hero */
+.reel{height:320vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.frame{position:absolute;inset:0;clip-path:inset(var(--i,10%) round calc(var(--i,10%) * .1));will-change:clip-path}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(calc(var(--t,0) * 6px)) brightness(calc(1 - var(--t,0) * .25));transform:scale(calc(1 + var(--t,0) * .04))}
+.brk{position:absolute;inset:var(--i,10%);pointer-events:none}
+.brk span{position:absolute;width:34px;height:34px;border:2px solid var(--ink);opacity:.85}
+.brk span:nth-child(1){left:-10px;top:-10px;border-width:2px 0 0 2px}
+.brk span:nth-child(2){right:-10px;top:-10px;border-width:2px 2px 0 0}
+.brk span:nth-child(3){left:-10px;bottom:-10px;border-width:0 0 2px 2px}
+.brk span:nth-child(4){right:-10px;bottom:-10px;border-width:0 2px 2px 0}
+.brk em{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:1px solid #f3f0ea88;font-style:normal}
+.brk em::before,.brk em::after{content:"";position:absolute;background:#f3f0ea88;left:50%;top:-10px;width:1px;height:66px}
+.brk em::after{left:-10px;top:50%;width:66px;height:1px}
+.title{position:absolute;left:max(5vw,16px);bottom:clamp(48px,9vh,96px);right:max(5vw,16px);max-width:900px;opacity:var(--t,1);translate:0 calc((1 - var(--t,1)) * 40px)}
+.title h1{font-size:clamp(48px,8.5vw,120px);text-shadow:0 2px 30px #000a}
+.title p{font-size:clamp(16px,1.5vw,19px);margin-top:16px;max-width:52ch;text-shadow:0 1px 12px #000}
+.ph{position:absolute;right:max(5vw,16px);top:76px;font-size:13px;color:var(--dim);background:#09090bb0;padding:4px 8px;border-radius:3px}
+.cue{position:absolute;left:50%;bottom:18px;translate:-50%;font-size:13px;color:var(--dim);opacity:calc(1 - var(--t,0))}
+/* legacy */
+.legacy{height:220vh;position:relative;background:var(--ink);color:var(--bg)}
+.legacy .stick{display:grid;align-content:center;padding-inline:max(5vw,16px)}
+.names{display:grid;gap:4px;margin:18px 0 28px}
+.old{font-family:var(--d);font-weight:800;font-stretch:75%;font-size:clamp(30px,5.5vw,72px);line-height:1;color:#8d877e;position:relative;width:fit-content}
+.old::after{content:"";position:absolute;left:0;top:52%;height:.09em;background:var(--rec);width:calc(var(--p,0) * 100%)}
+.new{font-family:var(--d);font-weight:900;font-stretch:75%;font-size:clamp(44px,9vw,128px);line-height:.95}
+.yr{font-size:clamp(20px,2vw,26px)}
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;padding-top:22px;border-top:2px solid #09090b22}
+.tl::before{content:"";position:absolute;top:-2px;left:0;height:2px;background:var(--rec);width:calc(var(--p,0) * 100%)}
+.tl b{display:block;font-family:var(--d);font-stretch:85%;font-size:20px}
+.tl div{font-size:15px;line-height:1.45}
+.beats{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--d);font-stretch:85%;font-weight:700;font-size:clamp(18px,2vw,24px)}
+.beats span{opacity:calc(.35 + var(--o,0) * .65)}
+/* who */
+.who{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+.who h2{font-size:clamp(40px,6vw,84px)}
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pill svg{display:block;width:100%;height:auto;background:#000}
+.pill div{padding:20px 22px 24px}
+.pill p{color:var(--dim);margin:8px 0 0}
+/* events grid */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:32px}
+.grid div{padding:20px 18px 22px 0;border-bottom:1px solid var(--line)}
+.grid h3{font-size:19px}
+.grid h3 small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:500;color:var(--rec);margin-bottom:4px}
+.grid p{font-size:14.5px;line-height:1.5;color:var(--dim);margin:6px 0 0;padding-right:8px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.head p{margin:0}
+/* film strip */
+.strip{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:32px;background:#000;padding:28px 0;position:relative;scrollbar-width:thin}
+.fr{flex:0 0 min(340px,80vw);scroll-snap-align:start;padding:0 8px;position:relative}
+.fr div{background:var(--card);border-radius:4px;padding:22px;height:100%;border:1px solid var(--line)}
+.fr::before,.fr::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,transparent 0 10px,#f3f0ea2a 10px 22px,transparent 22px 30px)}
+.fr::before{top:-20px}.fr::after{bottom:-20px}
+.fr .tc{color:var(--rec);font-size:13px}
+.fr h3{margin:6px 0 10px}
+.fr p{font-size:14.5px;line-height:1.5;color:var(--dim);margin:0}
+.ctl{display:flex;gap:8px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+.btn.red{background:var(--rec);border-color:var(--rec);color:#fff}
+/* values as takes */
+.takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.take{background:var(--ink);color:var(--bg);border-radius:6px;overflow:hidden}
+.take .bar{height:30px;background:repeating-linear-gradient(-55deg,#09090b 0 18px,#f3f0ea 18px 36px);transform-origin:0 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.take.shut .bar{transform:none}
+.take .bar{transform:rotate(-9deg)}
+.take div{padding:16px 20px 22px;border-top:3px solid #09090b}
+.take .tc{font-size:13px;color:#6d675f}
+.take h3{font-size:26px;margin:2px 0 8px}
+.take p{font-size:15px;line-height:1.5;margin:0}
+/* founders */
+.fdr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:36px}
+.who-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start}
+.vf{aspect-ratio:4/5;position:relative;background:linear-gradient(160deg,#26262b,#0e0e10);display:grid;place-items:center;font-family:var(--d);font-weight:800;font-size:40px;color:#f3f0ea55}
+.vf::before{content:"";position:absolute;inset:8px;border:1px dashed #f3f0ea33}
+.role{color:var(--rec);font-size:14px;font-weight:600;margin:4px 0 12px}
+.who-card p{font-size:15.5px;color:var(--dim)}
+/* cta */
+.cta{background:var(--rec);color:#fff}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.cta h2{font-size:clamp(44px,7vw,96px)}
+form{display:grid;gap:12px}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+input,select,textarea{font:16px Inter,sans-serif;padding:12px;border-radius:4px;border:1px solid #ffffff66;background:#ffffff14;color:#fff;min-height:44px}
+select option{color:#000}
+.cta button{background:#09090b;border-color:#09090b;justify-self:start}
+#sent{font-weight:600;min-height:1.6em;margin:0}
+footer{padding:28px max(5vw,16px) 72px;color:var(--dim);font-size:14px;display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.takes{grid-template-columns:repeat(2,minmax(0,1fr))}.fdr,.who,.cta .wrap{grid-template-columns:minmax(0,1fr)}.nav{display:none}.rec{margin-left:auto}}
+@media(max-width:600px){.pillars,.takes{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.who-card{grid-template-columns:84px minmax(0,1fr)}.reel{height:260vh}.legacy{height:auto}.legacy .stick{position:static;height:auto;padding-block:72px}.slate span:nth-child(2){display:none}.brk em{display:none}}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.rec i{animation:none}.reel{height:100vh}.take .bar{transition:none}}
+</style>
+</head>
+<body>
+<header class="hud">
+  <a class="logo" href="#top" aria-label="Frame Factor LLP home"><svg viewBox="0 0 30 30" fill="none" stroke="#f3f0ea" stroke-width="2.4"><path d="M2 9V2h7M21 2h7v7M28 21v7h-7M9 28H2v-7"/><path d="M10 9h10M10 9v12M10 15h7" stroke="#ff3b30"/></svg>Frame Factor</a>
+  <nav class="nav"><a href="#legacy">Legacy</a><a href="#who">Who we are</a><a href="#events">Events</a><a href="#films">Ad films</a><a href="#values">Values</a><a href="#founders">Founders</a><a href="#contact">Contact</a></nav>
+  <div class="rec"><i></i><span class="tc">REC</span><span class="tc" id="tc">00:00:00:00</span></div>
+</header>
+<div class="slate" aria-hidden="true"><span>Scene <b class="tc" id="sc">1</b></span><span id="sn">Showreel</span><span class="tc" id="fs">f/2.8</span></div>
+
+<main id="top">
+<section class="reel" data-k="hero" data-n="Showreel">
+  <div class="stick">
+    <div class="frame"><canvas id="cv" aria-label="Animated concert stage with sweeping lights over a crowd" role="img"></canvas></div>
+    <div class="brk"><span></span><span></span><span></span><span></span><em></em></div>
+    <div class="ph">Live scene stands in for the showreel video</div>
+    <div class="title">
+      <h1>Factoring emotions. Framing dreams.</h1>
+      <p>Event management, ad film production and entertainment from Pune, with 14 years of craft behind every frame and every cue.</p>
+    </div>
+    <div class="cue">Scroll to roll camera</div>
+  </div>
+</section>
+
+<section class="legacy" id="legacy" data-k="legacy" data-n="Our legacy">
+  <div class="stick"><div class="wrap" style="width:100%">
+    <div class="yr tc" id="yr">2012</div>
+    <div class="names"><div class="old">Pineapple Expressions Studio</div><div class="new">Frame Factor LLP</div></div>
+    <div class="beats"><span>New name</span><span>Expanded vision</span><span>Same unwavering excellence</span></div>
+    <div class="tl">
+      <div><b>2012</b>Founders graduate and sharpen their craft in Bangalore and Mumbai media.</div>
+      <div><b>2015</b>Pineapple Expressions Studio opens in Pune.</div>
+      <div><b>A decade</b>Event management, ad films and entertainment, built on a reputation for perfection.</div>
+      <div><b>Today</b>New strategic partners join, and the studio becomes Frame Factor LLP.</div>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="who" data-k="who" data-n="Who we are"><div class="wrap">
+  <div class="who">
+    <h2>Every project is more than execution. It is an experience.</h2>
+    <div>
+      <p class="lede">Whether an ad film, a large-scale corporate event or an entertainment showcase, we combine technical precision with deep emotional resonance, so every brand narrative we frame leaves a lasting impact.</p>
+      <p class="mut">Frame Factor brings together directors, creative strategists, event architects and production heads who share an unwavering commitment to quality and one working culture. The brand identity is new; the values and dedication are the same.</p>
+    </div>
+  </div>
+  <div class="pillars" id="pillars"></div>
+</div></section>
+
+<section class="band" id="events" data-k="events" data-n="Events" style="background:#0e0e11"><div class="wrap">
+  <div class="head"><h2>Events, run like a live broadcast</h2><p class="mut">Twelve formats, one show-caller's discipline.</p></div>
+  <div class="grid" id="ev"></div>
+</div></section>
+
+<section class="band" id="films" data-k="films" data-n="Ad films"><div class="wrap">
+  <div class="head"><h2>Ad films, frame by frame</h2><div class="ctl"><button id="prev" aria-label="Previous film type">←</button><button id="next" aria-label="Next film type">→</button></div></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Ad film services, scroll sideways"></div>
+</div></section>
+
+<section class="band" id="values" data-k="values" data-n="Core values" style="background:#0e0e11"><div class="wrap">
+  <div class="head"><h2>Six takes we never skip</h2><p class="mut">Our core values, on the slate for every production.</p></div>
+  <div class="takes" id="takes"></div>
+</div></section>
+
+<section class="band" id="founders" data-k="founders" data-n="Founders"><div class="wrap">
+  <h2>From college theatre to the producer's chair</h2>
+  <div class="fdr" id="fdr"></div>
+  <p class="mut" style="font-size:13px;margin-top:20px">Portrait frames are placeholders for founder photos.</p>
+</div></section>
+
+<section class="band cta" id="contact" data-k="contact" data-n="Cut"><div class="wrap">
+  <div><h2>Let's frame your story.</h2><p style="margin-top:16px;font-size:18px">Tell us about the event, film or show you have in mind. A producer will get back to you.</p></div>
+  <form id="f">
+    <label for="nm">Name<input id="nm" name="nm" required autocomplete="name"></label>
+    <label for="em">Email<input id="em" name="em" type="email" required autocomplete="email"></label>
+    <label for="ty">Project type<select id="ty" name="ty"><option>Event</option><option>Ad film</option><option>Entertainment and media</option><option>Wedding</option><option>Something else</option></select></label>
+    <label for="ms">Brief<textarea id="ms" name="ms" rows="3"></textarea></label>
+    <button type="submit">Send brief</button>
+    <p id="sent" role="status"></p>
+  </form>
+</div></section>
+</main>
+<footer><span>© Frame Factor LLP · Pune, India</span><span>Formerly Pineapple Expressions Studio</span></footer>
+
+<script>
+{
+const P=[["Event management","Corporate galas, brand activations and large-scale entertainment shows, with seamless ground execution backed by meticulous planning, cutting-edge technology and creative flair.","ev"],["Ad film production","From concept and scripting to high-end production and post, commercials that elevate brand narratives and resonate with their audiences.","film"],["Entertainment & media","Engaging entertainment content for diverse media platforms, built on more than a decade of deep industry relationships.","ent"]];
+const EV=[["Corporate events","Annual celebrations and strategic galas that reflect your company's values, foster culture and leave a lasting impression."],["Concerts","High-octane live music with precision stage design, immersive lighting and world-class sound."],["Thematic festivals","Food, art, lifestyle and culture festivals, from concept to crowd management."],["Cultural shows","Showcases of heritage, talent and storytelling at top-tier production standards."],["Conferences","State-of-the-art AV, efficient delegate management and flawless stage flows."],["Seminars","Professionally managed rooms for focused learning, thought leadership and executive engagement."],["Exhibitions & trade shows","Custom stall architecture and seamless logistics for high-footfall trade environments."],["Product launch","Brand unveilings turned into cinematic spectacles with dramatic reveals and immersive setups."],["Award shows","Turnkey ceremonies with red-carpet experiences, captivating stage design and flawless show-running."],["IPs","Proprietary event properties, conceptualised, built and scaled into lasting entertainment assets."],["Weddings","Bespoke luxury weddings with a cinematic vision, every detail executed to perfection."],["BTL activation","Hands-on activations that connect brands directly with consumers and drive recall and trial."]];
+const FI=[["Commercials (TVCs)","High-impact television commercials that capture attention in seconds and turn brand messages into memorable broadcast moments."],["Brand films","Cinematic films that tell your overarching story, ethos and vision, and build deep, lasting connections."],["Digital films","Snackable, hook-driven content for Instagram, YouTube and LinkedIn that cuts through feed clutter."],["Corporate films","Narrative films on your heritage, culture, scale and direction, for investors, teams and stakeholders."],["Product demonstration","Complex features and specifications turned into clear, visually captivating video guides."],["Testimonial & case study","Authentic client journeys and real success stories that build credibility and trust."],["Process ad films","Behind the scenes of your workflow, showing the craft, precision and quality control that earn trust."],["Public service ads","Social messaging that drives awareness, evokes empathy and inspires action."],["Documentaries","In-depth, researched stories of real people and impact, told with cinematic quality."],["Product launch films","High-energy reveal films with dramatic effects, dynamic sound and crisp framing."]];
+const VA=[["Accountability","Absolute ownership of our commitments, from start to finish, with total transparency and reliability."],["Authenticity","Real stories spark real connections. We stay true to our creative instincts and honest with everyone we work with."],["Commitment","Built on a 14-year legacy, we treat every event, production and campaign as a long-term partnership."],["Clarity","Seamless execution begins with clear communication: structure, focus and zero ambiguity at every step."],["Precision","Meticulous planning and exact execution, so every frame, cue and minute is perfectly aligned."],["Performance","We measure success by the experiences we create and the tangible value we build for brands."]];
+const FO=[["SM","Shardul Mohan Mohite","Co-Founder & Designated Partner","A Biotechnology graduate whose college theatre years led him to an MBA in Communication Management, specialising in Advertising. After corporate experience in Bangalore and Mumbai, he returned to Pune in 2015 to start Pineapple Expressions Studio.","As Executive Producer he has led complex event architectures and extensive film productions for a decade, and now drives Frame Factor's operations and strategy."],["SK","Swapnil Dilip Kore","Co-Founder & Designated Partner","A BCA and MCA from Pune University who began in the corporate tech sector, until a passion for the arts sparked in college theatre called him to media. He and Shardul, friends since their undergraduate days, launched the venture together in 2015.","His tech-driven problem solving, honed as Executive Producer on events and line production, is the backbone of Frame Factor's show execution, stage tech and film workflows."]];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ico={ev:'<path d="M20 70h160M40 70l20-50M160 70l-20-50" stroke="#f3f0ea55"/><path d="M60 20l-30 70h60zM140 20l-30 70h60z" fill="#ff3b30" opacity=".35"/><circle cx="60" cy="20" r="5" fill="#f3f0ea"/><circle cx="140" cy="20" r="5" fill="#f3f0ea"/>',film:'<rect x="55" y="34" width="70" height="44" rx="4" fill="#f3f0ea22" stroke="#f3f0ea"/><path d="M125 48l25-12v40l-25-12" fill="#ff3b30"/><circle cx="72" cy="22" r="12" fill="none" stroke="#f3f0ea"/><circle cx="104" cy="22" r="12" fill="none" stroke="#f3f0ea"/>',ent:'<rect x="40" y="18" width="120" height="66" rx="3" fill="#f3f0ea14" stroke="#f3f0ea"/><path d="M90 38v26l22-13z" fill="#ff3b30"/><path d="M70 92h60" stroke="#f3f0ea"/>'};
+document.getElementById('pillars').innerHTML=P.map(p=>`<article class="pill"><svg viewBox="0 0 200 100" stroke-width="2" aria-hidden="true">${ico[p[2]]}</svg><div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div></article>`).join('');
+document.getElementById('ev').innerHTML=EV.map((e,i)=>`<div><h3><small>Cue ${i+1}</small>${esc(e[0])}</h3><p>${esc(e[1])}</p></div>`).join('');
+document.getElementById('strip').innerHTML=FI.map((f,i)=>`<article class="fr"><div><span class="tc">Frame ${String(i*24+1).padStart(4,'0')}</span><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div></article>`).join('');
+document.getElementById('takes').innerHTML=VA.map((v,i)=>`<article class="take"><div class="bar"></div><div><span class="tc">Take ${i+1}</span><h3>${esc(v[0])}</h3><p>${esc(v[1])}</p></div></article>`).join('');
+document.getElementById('fdr').innerHTML=FO.map(f=>`<article class="who-card"><div class="vf">${f[0]}</div><div><h3>${esc(f[1])}</h3><div class="role">${esc(f[2])}</div><p>${esc(f[3])}</p><p>${esc(f[4])}</p></div></article>`).join('');
+
+const strip=document.getElementById('strip');
+const step=d=>strip.scrollBy({left:d*strip.querySelector('.fr').offsetWidth,behavior:'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();document.getElementById('sent').textContent='Thanks. This prototype does not send yet: connect the form to your email or CRM before launch.'});
+
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// clapperboards snap shut as each take enters view
+const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shut');tio.unobserve(e.target)}}),{threshold:.6});
+document.querySelectorAll('.take').forEach(t=>rm?t.classList.add('shut'):tio.observe(t));
+
+// stage scene
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let W=0,H=0,crowd=[],scrollP=0,live=true;
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(7);
+const build=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  crowd=[];const n=Math.round(W/9);for(let r=0;r<3;r++)for(let i=0;i<n;i++){const s=1+r*.35;crowd.push({x:rnd()*W,y:H*(.8+r*.07)+rnd()*8,s:s*(8+rnd()*3),arm:rnd()<.18,ph:rnd()<.06,r})}crowd.sort((a,b)=>a.r-b.r)};
+const draw=t=>{
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050507');g.addColorStop(1,'#16141a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // LED wall
+  const lw=Math.min(W*.46,H*.9),lh=lw*.42,lx=W/2-lw/2,ly=H*.2;
+  const lg=cx.createLinearGradient(lx,0,lx+lw,0);const k=(Math.sin(t/1400)+1)/2;
+  lg.addColorStop(0,'#3a0905');lg.addColorStop(.5+k*.3-.15,'#ff3b30');lg.addColorStop(1,'#200403');
+  cx.fillStyle=lg;cx.globalAlpha=.55;cx.fillRect(lx,ly,lw,lh);cx.globalAlpha=1;
+  cx.fillStyle='#f3f0ea';cx.font=`800 ${Math.round(lh*.26)}px Archivo, Impact, sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.globalAlpha=.85;cx.fillText('FRAME FACTOR',W/2,ly+lh/2);cx.globalAlpha=1;
+  cx.fillStyle='#0000004d';for(let y=ly;y<ly+lh;y+=4)cx.fillRect(lx,y,lw,1.5);
+  // stage deck
+  cx.fillStyle='#0c0b0e';cx.beginPath();cx.moveTo(W*.12,H*.66);cx.lineTo(W*.88,H*.66);cx.lineTo(W,H*.78);cx.lineTo(0,H*.78);cx.fill();
+  cx.fillStyle='#f3f0ea18';cx.fillRect(W*.12,H*.66,W*.76,2);
+  // truss
+  const ty=H*.1;cx.strokeStyle='#3a3a40';cx.lineWidth=2;cx.strokeRect(W*.06,ty-6,W*.88,12);
+  for(let x=W*.06;x<W*.94;x+=14){cx.beginPath();cx.moveTo(x,ty-6);cx.lineTo(x+14,ty+6);cx.stroke()}
+  // beams
+  cx.globalCompositeOperation='lighter';
+  const L=7;for(let i=0;i<L;i++){const x=W*(.12+.76*i/(L-1));const a=Math.sin(t/1100+i*1.3)*.32+(scrollP-.5)*.5*(i%2?1:-1);const len=H*1.05,sp=.11;
+    const red=i%3===1;const bg=cx.createLinearGradient(x,ty,x,ty+len);bg.addColorStop(0,red?'#ff3b3070':'#fff3e066');bg.addColorStop(1,'#00000000');
+    cx.fillStyle=bg;cx.beginPath();cx.moveTo(x,ty+6);cx.lineTo(x+Math.sin(a-sp)*len,ty+Math.cos(a-sp)*len);cx.lineTo(x+Math.sin(a+sp)*len,ty+Math.cos(a+sp)*len);cx.fill();
+    cx.fillStyle=red?'#ff6b60':'#fff8ee';cx.beginPath();cx.arc(x,ty+8,4,0,7);cx.fill()}
+  // haze
+  const hz=cx.createRadialGradient(W/2,H*.6,0,W/2,H*.6,W*.6);hz.addColorStop(0,'#ffffff12');hz.addColorStop(1,'#00000000');cx.fillStyle=hz;cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='source-over';
+  // crowd silhouettes with rim light
+  for(const c of crowd){const bob=rm?0:Math.sin(t/300+c.x)*c.s*.12;const y=c.y+bob;
+    cx.fillStyle='#030304';cx.beginPath();cx.arc(c.x,y,c.s*.55,0,7);cx.fill();
+    cx.beginPath();cx.ellipse(c.x,y+c.s*1.5,c.s*1.1,c.s,0,Math.PI,0);cx.lineTo(c.x+c.s*1.1,H);cx.lineTo(c.x-c.s*1.1,H);cx.fill();
+    cx.strokeStyle='#f3f0ea33';cx.lineWidth=1;cx.beginPath();cx.arc(c.x,y,c.s*.55,Math.PI*1.1,Math.PI*1.9);cx.stroke();
+    if(c.arm){cx.strokeStyle='#030304';cx.lineWidth=c.s*.35;cx.lineCap='round';cx.beginPath();cx.moveTo(c.x+c.s*.6,y+c.s);cx.lineTo(c.x+c.s*.9,y-c.s*1.6);cx.stroke();
+      if(c.ph){cx.fillStyle='#e9f1ff';cx.fillRect(c.x+c.s*.6,y-c.s*2.4,c.s*.6,c.s*.9)}}}
+  cx.fillStyle='#000';cx.fillRect(0,H*.98,W,H*.02);
+};
+const ro=new ResizeObserver(()=>{build();draw(performance.now())});ro.observe(cv);
+const loop=t=>{if(live)draw(t);requestAnimationFrame(loop)};
+const vio=new IntersectionObserver(es=>{live=es[0].isIntersecting});vio.observe(cv);
+if(!rm)requestAnimationFrame(loop);
+
+// scroll: viewfinder opens, legacy plays, HUD tracks scene and timecode
+const reel=document.querySelector('.reel'),stick=reel.querySelector('.stick'),leg=document.querySelector('.legacy');
+const secs=[...document.querySelectorAll('[data-k]')],F=['2.8','4','5.6','2','8','1.8','11'];
+const tc=document.getElementById('tc'),sc=document.getElementById('sc'),sn=document.getElementById('sn'),fs=document.getElementById('fs'),yr=document.getElementById('yr'),beats=[...document.querySelectorAll('.beats span')];
+const prog=el=>{const r=el.getBoundingClientRect(),h=r.height-innerHeight;return h>0?Math.min(1,Math.max(0,-r.top/h)):(r.top<innerHeight/2?1:0)};
+const pad=n=>String(n).padStart(2,'0');
+const tick=()=>{
+  const max=document.documentElement.scrollHeight-innerHeight,f=Math.round((max>0?scrollY/max:0)*14*60*25);
+  tc.textContent=`00:${pad(Math.floor(f/1500))}:${pad(Math.floor(f/25)%60)}:${pad(f%25)}`;
+  scrollP=prog(reel);
+  // frame opens over the first 60% of the pin, then the title fades in once it is full screen
+  const ins=rm?0:Math.max(0,1-scrollP/.6)*(innerWidth<600?16:30);
+  stick.style.setProperty('--i',ins+'%');
+  stick.style.setProperty('--t',rm?1:Math.min(1,Math.max(0,(scrollP-.62)/.2)));
+  const lp=prog(leg);leg.style.setProperty('--p',lp);
+  yr.textContent=lp>.95?'Today':Math.round(2012+lp*14);
+  beats.forEach((b,i)=>b.style.setProperty('--o',Math.min(1,Math.max(0,lp*3.2-i))));
+  let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.5)cur=i});
+  sc.textContent=cur+1;sn.textContent=secs[cur].dataset.n;fs.textContent='f/'+F[cur%F.length];
+};
+let q=false;addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;tick()})}},{passive:true});
+addEventListener('resize',tick);tick();
+}
+</script>
+</body>
+</html>
